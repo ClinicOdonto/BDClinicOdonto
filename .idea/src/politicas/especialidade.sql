@@ -1,44 +1,36 @@
 -- POLITICAS DE ESPECIALIDADE
 
-CREATE POLICY "paciente e recepcionista visualizam especialidades"
-ON especialidade
+--Recepcionista: visualizar, cadastrar, atualizar e excluir especialidades.
+--Dentista: visualizar especialidades.
+--Dentista: não pode cadastrar, atualizar ou excluir especialidades.
+
+CREATE POLICY "recepcionista e dentista visualizam especialidades"
+ON public.especialidade
 FOR SELECT
 TO authenticated
 USING (
-is_paciente() OR is_recepcionista()
+    public.is_recepcionista()
+    OR public.is_dentista()
 );
 
-CREATE POLICY "dentista visualiza especialidades"
-ON especialidade
-FOR SELECT
-TO authenticated
-USING (
-is_dentista()
- );
-
-CREATE POLICY "dentista cadastra especialidade"
-ON especialidade
+CREATE POLICY "recepcionista cadastra especialidades"
+ON public.especialidade
 FOR INSERT
 TO authenticated
 WITH CHECK (
-   is_dentista()
+    public.is_recepcionista()
 );
 
-CREATE POLICY "dentista atualiza especialidade"
-ON especialidade
+CREATE POLICY "recepcionista atualiza especialidades"
+ON public.especialidade
 FOR UPDATE
 TO authenticated
-USING (
-    is_dentista()
-)
-WITH CHECK (
-    is_dentista()
-);
+USING (public.is_recepcionista())
+WITH CHECK (public.is_recepcionista());
 
-CREATE POLICY "dentista exclui especialidade"
-ON especialidade
+
+CREATE POLICY "recepcionista exclui especialidades"
+ON public.especialidade
 FOR DELETE
 TO authenticated
-USING (
-   is_dentista()
-);
+USING (public.is_recepcionista());

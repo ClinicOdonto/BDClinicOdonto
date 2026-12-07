@@ -1,31 +1,39 @@
 -- POLITICAS DE DENTISTA--
 
-CREATE POLICY "autenticados visualizam dentistas"
-ON dentista
+CREATE POLICY "recepcionista e dentista visualizam dentistas"
+ON public.dentistas
 FOR SELECT
 TO authenticated
 USING (
-    true
+    public.is_recepcionista()
+    OR usuario_id = auth.uid()
 );
 
-CREATE POLICY "recepcionista cadastra dentista"
-ON dentista
+CREATE POLICY "recepcionista cadastra dentistas"
+ON public.dentistas
 FOR INSERT
 TO authenticated
 WITH CHECK (
-   is_recepcionista()
+    public.is_recepcionista()
 );
 
-
-CREATE POLICY "dentista atualiza próprio perfil ou recepcionista atualiza"
-ON dentista
+CREATE POLICY "recepcionista e dentista atualizam dentistas"
+ON public.dentistas
 FOR UPDATE
 TO authenticated
 USING (
-    is_recepcionista() OR id_usuario = auth.uid()
+    public.is_recepcionista()
+    OR usuario_id = auth.uid()
 )
 WITH CHECK (
-    is_recepcionista() OR id_usuario = auth.uid()
+    public.is_recepcionista()
+    OR usuario_id = auth.uid()
 );
 
-
+CREATE POLICY "recepcionista exclui dentistas"
+ON public.dentistas
+FOR DELETE
+TO authenticated
+USING (
+    public.is_recepcionista()
+);

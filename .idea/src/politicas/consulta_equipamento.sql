@@ -1,63 +1,33 @@
 -- POLITICAS DE CONSULTA_EQUIPAMENTO--
 
+-- Recepcionista visualiza todos os registros.
+-- Dentista visualiza somente os registros das próprias consultas.
 
-CREATE POLICY "dentista responsável ou recepcionista visualizam uso de equipamento"
-ON consulta_equipamento
+CREATE POLICY "recepcionista e dentista visualizam utilizacao"
+ON public.consulta_equipamento
 FOR SELECT
 TO authenticated
 USING (
-    is_recepcionista()
+    public.is_recepcionista()
     OR EXISTS (
-        SELECT 1 FROM consulta c
+        SELECT 1
+        FROM public.consultas c
         WHERE c.id = consulta_equipamento.id_consulta
-         AND c.id_dentista = auth_dentista_id())
+        AND c.id_dentista = public.auth_dentista_id()
+    )
 );
 
-CREATE POLICY "dentista responsável ou recepcionista registram uso de equipamento"
-ON consulta_equipamento
+
+CREATE POLICY "dentista registra utilizacao de equipamento"
+ON public.consulta_equipamento
 FOR INSERT
 TO authenticated
 WITH CHECK (
-   is_recepcionista()
-   OR EXISTS (
-       SELECT 1 FROM consulta c
-       WHERE c.id = consulta_equipamento.id_consulta
-        AND c.id_dentista = auth_dentista_id()
-   )
-);
-
-
-CREATE POLICY "dentista responsável ou recepcionista atualizam uso de equipamento"
-ON consulta_equipamento
-FOR UPDATE
-TO authenticated
-USING (
-    is_recepcionista()
-    OR EXISTS (
-        SELECT 1 FROM consulta c
+    public.is_dentista()
+    AND EXISTS (
+        SELECT 1
+        FROM public.consultas c
         WHERE c.id = consulta_equipamento.id_consulta
-            AND c.id_dentista = auth_dentista_id()
+        AND c.id_dentista = public.auth_dentista_id()
     )
-)
-WITH CHECK (
-    is_recepcionista()
-    OR EXISTS (
-        SELECT 1 FROM consulta c
-        WHERE c.id = consulta_equipamento.id_consulta
-          AND c.id_dentista = auth_dentista_id()
-    )
-);
-
-
-CREATE POLICY "dentista responsável ou recepcionista excluem uso de equipamento"
-ON consulta_equipamento
-FOR DELETE
-TO authenticated
-USING (
-   is_recepcionista()
-   OR EXISTS (
-       SELECT 1 FROM consulta c
-       WHERE c.id = consulta_equipamento.id_consulta
-         AND c.id_dentista = auth_dentista_id()
-   )
 );

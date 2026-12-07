@@ -1,29 +1,40 @@
 -- POLITICAS DE EQUIPAMENTO --
 
-CREATE POLICY "dentista e recepcionista cadastram equipamento"
-ON equipamento
+CREATE POLICY "recepcionista e dentista visualizam equipamentos"
+ON public.equipamento
+FOR SELECT
+TO authenticated
+USING (
+    public.is_recepcionista()
+    OR public.is_dentista()
+);
+
+
+CREATE POLICY "recepcionista cadastra equipamentos"
+ON public.equipamento
 FOR INSERT
 TO authenticated
 WITH CHECK (
-   is_dentista() OR is_recepcionista()
+    public.is_recepcionista()
 );
 
-CREATE POLICY "dentista e recepcionista atualizam equipamento"
-ON equipamento
+
+CREATE POLICY "recepcionista atualiza equipamentos"
+ON public.equipamento
 FOR UPDATE
 TO authenticated
 USING (
-    is_dentista() OR is_recepcionista()
+    public.is_recepcionista()
 )
 WITH CHECK (
-    is_dentista() OR is_recepcionista()
+    public.is_recepcionista()
 );
 
 
-CREATE POLICY "dentista e recepcionista excluem equipamento"
-ON equipamento
+CREATE POLICY "recepcionista exclui equipamentos"
+ON public.equipamento
 FOR DELETE
 TO authenticated
 USING (
-   is_dentista() OR is_recepcionista()
+    public.is_recepcionista()
 );

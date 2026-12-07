@@ -10,3 +10,4 @@ alter table consulta_equipamento enable row level security
 alter table recepcionista enable row level security
 alter table especialidade enable row level security
 alter table pagamento enable row level security
+ALTER TABLE assistente_dentista ENABLE ROW LEVEL SECURITY;

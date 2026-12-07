@@ -1,21 +1,20 @@
 -- POLITICA DE RECEPCIONISTA --
 
-CREATE POLICY "equipe visualiza recepcionistas"
-ON recepcionista
+CREATE POLICY "recepcionista visualiza proprio cadastro"
+ON public.recepcionistas
 FOR SELECT
 TO authenticated
 USING (
-    is_dentista() OR is_recepcionista()
+    usuario_id = auth.uid()
 );
 
-CREATE POLICY "recepcionista atualiza próprio perfil"
-ON recepcionista
+CREATE POLICY "recepcionista atualiza proprio cadastro"
+ON public.recepcionistas
 FOR UPDATE
 TO authenticated
 USING (
-    id_usuario = auth.uid()
+    usuario_id = auth.uid()
 )
- WITH CHECK (
-    id_usuario = auth.uid()
+WITH CHECK (
+    usuario_id = auth.uid()
 );
-

@@ -1,64 +1,41 @@
 -- POLITICA DE PAGAMENTO --
 
+--Recepcionista (ADM): visualizar, cadastrar, atualizar e excluir pagamentos.
+--Dentista: visualizar pagamentos somente das próprias consultas.
+--Dentista: não pode cadastrar, atualizar ou excluir pagamentos.
 
-CREATE POLICY "paciente visualiza próprios pagamentos"
-ON pagamento
+CREATE POLICY "recepcionista e dentista visualizam pagamentos"
+ON public.pagamento
 FOR SELECT
 TO authenticated
 USING (
-EXISTS (
-SELECT 1 FROM consulta c
-WHERE c.id = pagamento.id_consulta
-AND c.id_paciente = auth_paciente_id())
+    public.is_recepcionista()
+    OR EXISTS (
+        ELECT 1
+        FROM public.consultas c
+        WHERE c.id = pagamento.id_consulta
+        AND c.id_dentista = public.auth_dentista_id()
+    )
 );
 
-CREATE POLICY "recepcionista visualiza todos os pagamentos"
-ON pagamento
-FOR SELECT
-TO authenticated
-USING (
-    is_recepcionista()
-);
-
-
-CREATE POLICY "paciente registra próprio pagamento"
-ON pagamento
+CREATE POLICY "recepcionista cadastra pagamentos"
+ON public.pagamento
 FOR INSERT
 TO authenticated
 WITH CHECK (
-   EXISTS (
-       SELECT 1 FROM consulta c
-       WHERE c.id = pagamento.id_consulta
-         AND c.id_paciente = auth_paciente_id()
-   )
+    public.is_recepcionista()
 );
 
-
-CREATE POLICY "recepcionista registra pagamento"
-ON pagamento
-FOR INSERT
-TO authenticated
-WITH CHECK (
-   is_recepcionista() AND id_recepcionista = auth_recepcionista_id()
-);
-
-
-CREATE POLICY "recepcionista atualiza pagamento"
-ON pagamento
+CREATE POLICY "recepcionista atualiza pagamentos"
+ON public.pagamento
 FOR UPDATE
 TO authenticated
-USING (
-    is_recepcionista()
-)
-WITH CHECK (
-    is_recepcionista()
-);
+USING (public.is_recepcionista())
+WITH CHECK (public.is_recepcionista());
 
-CREATE POLICY "recepcionista exclui pagamento"
-ON pagamento
+
+CREATE POLICY "recepcionista exclui pagamentos"
+ON public.pagamento
 FOR DELETE
 TO authenticated
-USING (
-   is_recepcionista()
-);
-
+USING (public.is_recepcionista());
