@@ -11,7 +11,7 @@ TO authenticated
 USING (
     public.is_recepcionista()
     OR EXISTS (
-        ELECT 1
+        SELECT 1
         FROM public.consultas c
         WHERE c.id = pagamento.id_consulta
         AND c.id_dentista = public.auth_dentista_id()
