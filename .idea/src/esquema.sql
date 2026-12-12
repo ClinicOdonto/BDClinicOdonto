@@ -119,3 +119,25 @@ CREATE TABLE assistente_dentista (
     id_usuario UUID UNIQUE NOT NULL REFERENCES auth.users(id),
     id_dentista INT NOT NULL REFERENCES dentista(id)
 ) TABLESPACE pg_default;
+
+CREATE TABLE IF NOT EXISTS documentos (
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    chave_storage VARCHAR,
+    data_upload TIMESTAMP,
+    dente VARCHAR,
+    descricao VARCHAR,
+    id_paciente UUID,
+    id_prontuario UUID,
+    nome_arquivo VARCHAR,
+    tipo_documento VARCHAR,
+
+    CONSTRAINT fk_documentos_paciente
+        FOREIGN KEY (id_paciente)
+        REFERENCES pacientes(id)
+        ON DELETE SET NULL,
+
+    CONSTRAINT fk_documentos_prontuario
+        FOREIGN KEY (id_prontuario)
+        REFERENCES prontuario(id)
+        ON DELETE SET NULL
+)TABLESPACE pg_default;
