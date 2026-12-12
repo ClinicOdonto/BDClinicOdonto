@@ -49,20 +49,6 @@ USING (
     public.is_recepcionista()
 );
 
-CREATE POLICY "recepcionista e dentista visualizam prontuarios"
-ON public.prontuario
-FOR SELECT
-TO authenticated
-USING (
-    public.is_recepcionista()
-    OR EXISTS (
-    SELECT 1
-    FROM public.consultas c
-    WHERE c.id_paciente = prontuario.id_paciente
-    AND c.id_dentista = public.auth_dentista_id()
-    )
-);
-
 
 CREATE POLICY "dentista cadastra prontuarios"
 ON public.prontuario
