@@ -50,17 +50,3 @@ USING (
 );
 
 
-
-CREATE POLICY "recepcionista e dentista visualizam pacientes"
-ON public.pacientes
-FOR SELECT
-TO authenticated
-USING (
-    public.is_recepcionista()
-    OR EXISTS (
-       SELECT 1
-        FROM public.consultas c
-        WHERE c.id_paciente = pacientes.id
-        AND c.id_dentista = public.auth_dentista_id()
-    )
-);
